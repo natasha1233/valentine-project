@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Be My Valentine?</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.8s ease;
+            background: linear-gradient(135deg, #ffafbd 0%, #ffc3a0 100%);
+        }
+
+        /* Floating Hearts Animation */
+        .heart {
+            position: absolute;
+            color: rgba(255, 255, 255, 0.6);
+            user-select: none;
+            pointer-events: none;
+            animation: float 10s linear infinite;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+        }
+
+        .screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 2rem;
+            width: 100%;
+            max-width: 600px;
+            animation: fadeIn 0.6s ease-out forwards;
+        }
+
+        .active { display: flex; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .btn-premium {
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .btn-premium:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        #no-button {
+            position: absolute;
+            transition: left 0.4s ease, top 0.4s ease;
+            white-space: nowrap;
+        }
+        
+        .relative-box { position: relative; height: 100px; width: 100%; display: flex; justify-content: center; align-items: center; }
+    </style>
+</head>
+<body>
+
+    <div id="heart-container"></div>
+
+    <div id="screen-1" class="screen active">
+        <h1 class="text-4xl md:text-6xl font-extrabold text-white mb-12 drop-shadow-sm">Will you be my Valentine?</h1>
+        
+        <div class="relative-box">
+            <button id="yes-1" class="btn-premium bg-white text-rose-500 px-10 py-4 rounded-full font-bold text-xl mx-4">
+                YES
+            </button>
+            <button id="no-button" class="btn-premium bg-rose-500 text-white px-10 py-4 rounded-full font-bold text-xl">
+                NO <span id="no-emoji">💔</span>
+            </button>
+        </div>
+
+        <p class="mt-16 text-white/80 font-medium italic">
+            Hint: The ‘No’ button is a bit shy… 😏
+        </p>
+    </div>
+
+    <div id="screen-2" class="screen">
+        <h2 class="text-3xl font-bold text-white mb-6">By clicking YES you agree to:</h2>
+        <ul class="text-left text-white space-y-4 mb-8 text-lg">
+            <li>✨ Unlimited cuddles, surprise hugs & soft kisses</li>
+            <li>🍫 Random chocolates, stolen hoodies & shared desserts</li>
+            <li>👂 Listening, understanding & never invalidating your feelings</li>
+            <li>🌱 Growing together — dreams, struggles & everything in between</li>
+            <li>❤️ Being deeply loved by someone who’s serious about you</li>
+        </ul>
+        <p class="text-white font-black text-xl mb-8 uppercase tracking-widest">Effective immediately!</p>
+        <button id="yes-2" class="btn-premium bg-white text-rose-600 px-12 py-4 rounded-full font-bold text-2xl">
+            YES!
+        </button>
+    </div>
+
+    <div id="screen-3" class="screen">
+        <h1 class="text-5xl font-black text-white mb-4">Yay! 🎉<br>Good Choice!</h1>
+        <div class="my-8">
+            <img src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExM2Zic3V6eHBybmZ4eHBybmZ4eHBybmZ4eHBybmZ4eHBybmZ4eHBybmZ4ZSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/L4lvBpHWkARuOopH23/giphy.gif" 
+                 alt="Cute dancing cat" class="w-64 h-64 object-contain">
+        </div>
+        <p class="text-2xl text-white font-medium">That’s the best decision you have ever made! ❤️</p>
+    </div>
+
+    <script>
+        const noBtn = document.getElementById('no-button');
+        const noEmoji = document.getElementById('no-emoji');
+        const screen1 = document.getElementById('screen-1');
+        const screen2 = document.getElementById('screen-2');
+        const screen3 = document.getElementById('screen-3');
+        const body = document.body;
+
+        let noClicks = 0;
+        const gradients = [
+            'linear-gradient(135deg, #ffafbd 0%, #ffc3a0 100%)',
+            'linear-gradient(135deg, #EE9CA7 0%, #FFDDE1 100%)',
+            'linear-gradient(135deg, #ff758c 0%, #ff7eb3 100%)',
+            'linear-gradient(135deg, #f77062 0%, #fe5196 100%)'
+        ];
+
+        // --- Heart Animation ---
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('heart');
+            heart.innerHTML = '❤️';
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.fontSize = (Math.random() * 20 + 10) + 'px';
+            heart.style.animationDuration = (Math.random() * 5 + 5) + 's';
+            document.getElementById('heart-container').appendChild(heart);
+            setTimeout(() => heart.remove(), 10000);
+        }
+        setInterval(createHeart, 400);
+
+        // --- NO Button Logic ---
+        function moveNoButton() {
+            const x = Math.random() * (window.innerWidth - noBtn.offsetWidth);
+            const y = Math.random() * (window.innerHeight - noBtn.offsetHeight);
+            
+            noBtn.style.position = 'fixed';
+            noBtn.style.left = `${x}px`;
+            noBtn.style.top = `${y}px`;
+        }
+
+        noBtn.addEventListener('mouseover', moveNoButton);
+        noBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            moveNoButton();
+        });
+
+        noBtn.addEventListener('click', () => {
+            noClicks++;
+            if (noClicks >= 2) {
+                noEmoji.innerText = '😭';
+            }
+            body.style.background = gradients[noClicks % gradients.length];
+        });
+
+        // --- Transitions ---
+        document.getElementById('yes-1').addEventListener('click', () => {
+            screen1.classList.remove('active');
+            screen2.classList.add('active');
+        });
+
+        document.getElementById('yes-2').addEventListener('click', () => {
+            screen2.classList.remove('active');
+            screen3.classList.add('active');
+            
+            // Confetti effect
+            const duration = 5 * 1000;
+            const animationEnd = Date.now() + duration;
+            const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
+
+            const interval = setInterval(function() {
+                const timeLeft = animationEnd - Date.now();
+                if (timeLeft <= 0) return clearInterval(interval);
+                const particleCount = 50 * (timeLeft / duration);
+                confetti({ ...defaults, particleCount, origin: { x: Math.random(), y: Math.random() - 0.2 } });
+            }, 250);
+        });
+    </script>
+</body>
+</html>
